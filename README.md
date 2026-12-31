@@ -18,7 +18,9 @@ serpantinum plugin ipc goutham.ruler toggle
 | Drag | Box that snaps to what it surrounds |
 | Ctrl + drag | Box kept exactly as dragged |
 | Click, Enter, Space | Copy `WxH` |
-| Arrows, Shift + arrows | Move 1 or 10 screen pixels, releasing a held box |
+| Arrows, Shift + arrows | Move the pointer 1 or 10 screen pixels. With a held box, change its width or height |
+| Ctrl + arrows, Ctrl + Shift + arrows | Move a held box 1 or 10 screen pixels |
+| Backspace | Release a held box |
 | Tab | Edge tolerance |
 | U | Layout or screen pixels |
 | Esc, right click | Close |

@@ -316,8 +316,8 @@ Item {
     function cycleTolerance(step) {
         ruler.toleranceIndex = (ruler.toleranceIndex + step + 3) % 3;
         ruler.plugin.setSetting("tolerance", ruler.toleranceKeys[ruler.toleranceIndex]);
-        if (ruler.held !== null && ruler.rough !== null) {
-            ruler.hold();
+        if (ruler.held !== null) {
+            if (ruler.rough !== null) ruler.hold();
         } else {
             ruler.measureHover();
         }
@@ -333,11 +333,34 @@ Item {
         }
     }
 
-    function nudge(dx, dy) {
-        if (ruler.mapping === null) return;
+    function nudge(dx, dy, moveBox) {
+        if (ruler.mapping === null || ruler.dragging) return;
+        if (ruler.held !== null) {
+            let h = ruler.header;
+            let b = ruler.held;
+            if (moveBox) {
+                let w = b.r - b.l;
+                let bh = b.b - b.t;
+                let l = Math.max(0, Math.min(h.w - w, b.l + dx));
+                let t = Math.max(0, Math.min(h.h - bh, b.t + dy));
+                ruler.held = { l: l, t: t, r: l + w, b: t + bh };
+            } else {
+                let r = Math.max(b.l + 1, Math.min(h.w, b.r + dx));
+                let bot = Math.max(b.t + 1, Math.min(h.h, b.b + dy));
+                ruler.held = { l: b.l, t: b.t, r: r, b: bot };
+            }
+            ruler.rough = null;
+            ruler.show(ruler.held, true);
+            return;
+        }
         let step = ruler.mapping.scale;
         ruler.pointerX = Math.max(0, Math.min(ruler.width - 0.01, ruler.pointerX + dx * step));
         ruler.pointerY = Math.max(0, Math.min(ruler.height - 0.01, ruler.pointerY + dy * step));
+        ruler.measureHover();
+    }
+
+    function releaseHeld() {
+        if (ruler.held === null) return;
         ruler.held = null;
         ruler.rough = null;
         ruler.measureHover();
@@ -345,15 +368,17 @@ Item {
 
     Keys.onPressed: (event) => {
         let step = (event.modifiers & Qt.ShiftModifier) !== 0 ? 10 : 1;
+        let moveBox = (event.modifiers & Qt.ControlModifier) !== 0;
         if (event.key === Qt.Key_Escape) ruler.exited();
+        else if (event.key === Qt.Key_Backspace) ruler.releaseHeld();
         else if (event.key === Qt.Key_Tab) ruler.cycleTolerance(1);
         else if (event.key === Qt.Key_Backtab) ruler.cycleTolerance(-1);
         else if (event.key === Qt.Key_U) ruler.toggleUnits();
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) ruler.copyCurrent();
-        else if (event.key === Qt.Key_Left) ruler.nudge(-step, 0);
-        else if (event.key === Qt.Key_Right) ruler.nudge(step, 0);
-        else if (event.key === Qt.Key_Up) ruler.nudge(0, -step);
-        else if (event.key === Qt.Key_Down) ruler.nudge(0, step);
+        else if (event.key === Qt.Key_Left) ruler.nudge(-step, 0, moveBox);
+        else if (event.key === Qt.Key_Right) ruler.nudge(step, 0, moveBox);
+        else if (event.key === Qt.Key_Up) ruler.nudge(0, -step, moveBox);
+        else if (event.key === Qt.Key_Down) ruler.nudge(0, step, moveBox);
         else return;
         event.accepted = true;
     }
