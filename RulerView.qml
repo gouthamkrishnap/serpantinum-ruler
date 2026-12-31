@@ -304,8 +304,12 @@ Item {
     }
 
     Tag {
+        id: statusTag
         anchors.horizontalCenter: parent.horizontalCenter
-        y: ruler.s(24)
+        readonly property bool dodge:
+            ruler.pointerY < height + ruler.s(72)
+            && Math.abs(ruler.pointerX - ruler.width / 2) < width / 2 + ruler.s(72)
+        y: dodge ? ruler.height - height - ruler.s(24) : ruler.s(24)
         text: ruler.statusText()
     }
 
