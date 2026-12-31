@@ -1,0 +1,19 @@
+{
+  "name": "Screen ruler",
+  "description": "Measure anything on screen, snapping to edges, and copy the size",
+  "set_tolerance": "Edge tolerance",
+  "set_tolerance_desc": "Tight stops at faint edges, loose ignores them",
+  "set_units": "Units",
+  "unit_logical_name": "Layout pixels",
+  "unit_physical_name": "Screen pixels",
+  "tight": "Tight",
+  "normal": "Normal",
+  "loose": "Loose",
+  "unit_logical": "px",
+  "unit_physical": "screen px",
+  "copied": "Copied",
+  "capture_failed": "Could not capture the screen",
+  "read_failed": "Could not read the screen frame",
+  "needs_exec": "Allow Screen ruler to run programs in Settings",
+  "needs_clipboard": "Allow Screen ruler to copy text in Settings"
+}

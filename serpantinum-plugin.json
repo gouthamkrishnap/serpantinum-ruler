@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "goutham.ruler",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": ["gouthamkrishnap"],
+  "license": "MIT",
+  "api": 1,
+  "serpantinum": ">=2.8.3",
+  "icon": "󰑭",
+  "i18n": "i18n",
+  "permissions": ["exec", "clipboard"],
+  "programs": ["grim", "rm"],
+  "main": "Main.qml",
+  "contributes": {
+    "windows": [
+      { "id": "ruler", "file": "RulerWindow.qml" }
+    ],
+    "additions": [
+      { "id": "screenshot", "place": "screenshot.tool", "name": "@name", "icon": "󰑭", "action": { "ipc": "measure" } }
+    ],
+    "menuItems": [
+      { "id": "measure", "name": "@name", "icon": "󰑭", "action": { "ipc": "toggle" } }
+    ],
+    "settings": [
+      {
+        "key": "tolerance",
+        "type": "select",
+        "label": "@set_tolerance",
+        "description": "@set_tolerance_desc",
+        "default": "normal",
+        "options": [
+          { "value": "tight", "label": "@tight" },
+          { "value": "normal", "label": "@normal" },
+          { "value": "loose", "label": "@loose" }
+        ]
+      },
+      {
+        "key": "units",
+        "type": "select",
+        "label": "@set_units",
+        "default": "logical",
+        "options": [
+          { "value": "logical", "label": "@unit_logical_name" },
+          { "value": "physical", "label": "@unit_physical_name" }
+        ]
+      }
+    ]
+  }
+}
