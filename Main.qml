@@ -56,7 +56,7 @@ PluginMain {
 
     Timer {
         id: screenshotDelay
-        interval: 200
+        interval: 400
         onTriggered: root.capture(root.pendingScreen)
     }
 
