@@ -158,8 +158,18 @@ Item {
     }
     readonly property string sizeText: ruler.box === null || ruler.mapping === null ? "" : ruler.label(ruler.box.r - ruler.box.l) + " × " + ruler.label(ruler.box.b - ruler.box.t)
 
+    readonly property color halo: Qt.rgba(0, 0, 0, 0.55)
+
     component Mark: Rectangle {
+        visible: !ruler.outline
         color: ruler.plugin.theme.mauve
+
+        Rectangle {
+            z: -1
+            anchors.fill: parent
+            anchors.margins: -ruler.stroke
+            color: ruler.halo
+        }
     }
 
     component Tag: Rectangle {
@@ -188,11 +198,22 @@ Item {
 
         Rectangle {
             visible: ruler.outline
+            x: parent.d.x0 - ruler.stroke
+            y: parent.d.y0 - ruler.stroke
+            width: parent.d.w + 2 * ruler.stroke
+            height: parent.d.h + 2 * ruler.stroke
+            color: "transparent"
+            border.width: ruler.stroke
+            border.color: ruler.halo
+        }
+
+        Rectangle {
+            visible: ruler.outline
             x: parent.d.x0
             y: parent.d.y0
             width: parent.d.w
             height: parent.d.h
-            color: "transparent"
+            color: Qt.alpha(ruler.plugin.theme.mauve, 0.09)
             border.width: ruler.stroke
             border.color: ruler.plugin.theme.mauve
         }
@@ -205,9 +226,16 @@ Item {
         Mark { x: parent.d.cx - parent.cap / 2; y: parent.d.y0 + parent.d.h - ruler.stroke; width: parent.cap; height: ruler.stroke }
 
         Tag {
+            readonly property real gap: ruler.s(8)
+            readonly property real hoverX: parent.d.cx + ruler.s(10) + width > ruler.width ? parent.d.cx - ruler.s(10) - width : parent.d.cx + ruler.s(10)
+            readonly property real hoverY: parent.d.cy + ruler.s(10) + height > ruler.height ? parent.d.cy - ruler.s(10) - height : parent.d.cy + ruler.s(10)
+            readonly property real below: parent.d.y0 + parent.d.h + gap
+            readonly property real above: parent.d.y0 - gap - height
+            readonly property real boxY: below + height <= ruler.height ? below : above >= 0 ? above : parent.d.y0 + parent.d.h - gap - height
+
             text: ruler.sizeText
-            x: Math.max(0, parent.d.cx + ruler.s(10) + width > ruler.width ? parent.d.cx - ruler.s(10) - width : parent.d.cx + ruler.s(10))
-            y: Math.max(0, parent.d.cy + ruler.s(10) + height > ruler.height ? parent.d.cy - ruler.s(10) - height : parent.d.cy + ruler.s(10))
+            x: Math.max(0, Math.min(ruler.width - width, ruler.outline ? parent.d.x0 + parent.d.w - width : hoverX))
+            y: Math.max(0, ruler.outline ? boxY : hoverY)
         }
     }
 
