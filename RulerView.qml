@@ -64,6 +64,7 @@ Item {
     readonly property var toleranceNames: ["Tight", "Normal", "Loose"]
     property int toleranceIndex: Math.max(0, toleranceKeys.indexOf(plugin ? plugin.setting("tolerance", "normal") : "normal"))
     property bool physicalUnits: plugin ? plugin.setting("units", "logical") === "physical" : false
+    property bool showHints: plugin ? plugin.setting("hints", false) : false
     property var region: null
     readonly property var mapping: ruler.header ? Snap.toPixel(0, 0, ruler.width, ruler.height, ruler.header.w, ruler.header.h) : null
     property var box: null
@@ -328,17 +329,49 @@ Item {
         if (ruler.error !== "") return ruler.error;
         if (ruler.flash !== "") return ruler.flash;
         let unit = ruler.physicalUnits ? ruler.tr("unit_physical", "screen px") : ruler.tr("unit_logical", "px");
-        return ruler.tr(ruler.toleranceKeys[ruler.toleranceIndex], ruler.toleranceNames[ruler.toleranceIndex]) + " · " + unit;
+        let status = ruler.tr(ruler.toleranceKeys[ruler.toleranceIndex], ruler.toleranceNames[ruler.toleranceIndex]) + " · " + unit;
+        return ruler.showHints ? status : status + " · " + ruler.tr("hints_show", "H for keys");
+    }
+
+    function hintText() {
+        if (ruler.dragging) return ruler.tr("hints_drag", "Hold Ctrl while releasing to keep the box as drawn");
+        if (ruler.held !== null) return ruler.tr("hints_held", "Enter copy · Arrows resize · Ctrl + arrows move · Shift ×10 · Backspace release · H hide");
+        return ruler.tr("hints_hover", "Click copy · Drag to snap · Arrows nudge, Shift ×10 · Tab tolerance · U units · Esc close · H hide");
+    }
+
+    function toggleHints() {
+        ruler.showHints = !ruler.showHints;
+        ruler.plugin.setSetting("hints", ruler.showHints);
     }
 
     Tag {
         id: statusTag
         anchors.horizontalCenter: parent.horizontalCenter
+        readonly property real stackHeight: hintTag.visible ? height + ruler.s(6) + hintTag.height : height
         readonly property bool dodge:
-            ruler.pointerY < height + ruler.s(72)
-            && Math.abs(ruler.pointerX - ruler.width / 2) < width / 2 + ruler.s(72)
+            ruler.pointerY < stackHeight + ruler.s(72)
+            && Math.abs(ruler.pointerX - ruler.width / 2) < Math.max(width, hintTag.visible ? hintTag.width : 0) / 2 + ruler.s(72)
         y: dodge ? ruler.height - height - ruler.s(24) : ruler.s(24)
         text: ruler.statusText()
+    }
+
+    Rectangle {
+        id: hintTag
+        visible: ruler.showHints && ruler.error === ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: statusTag.dodge ? statusTag.y - height - ruler.s(6) : statusTag.y + statusTag.height + ruler.s(6)
+        width: hintLabel.implicitWidth + ruler.s(20)
+        height: ruler.s(24)
+        radius: height / 2
+        color: Qt.alpha(ruler.plugin.theme.crust, 0.88)
+
+        PluginText {
+            id: hintLabel
+            anchors.centerIn: parent
+            font.pixelSize: ruler.s(12)
+            color: ruler.plugin.theme.mauve
+            text: ruler.hintText()
+        }
     }
 
     function cycleTolerance(step) {
@@ -402,6 +435,7 @@ Item {
         else if (event.key === Qt.Key_Tab) ruler.cycleTolerance(1);
         else if (event.key === Qt.Key_Backtab) ruler.cycleTolerance(-1);
         else if (event.key === Qt.Key_U) ruler.toggleUnits();
+        else if (event.key === Qt.Key_H) ruler.toggleHints();
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) ruler.copyCurrent();
         else if (event.key === Qt.Key_Left) ruler.nudge(-step, 0, moveBox);
         else if (event.key === Qt.Key_Right) ruler.nudge(step, 0, moveBox);

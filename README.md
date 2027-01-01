@@ -23,7 +23,10 @@ serpantinum plugin ipc goutham.ruler toggle
 | Backspace | Release a held box |
 | Tab | Edge tolerance |
 | U | Layout or screen pixels |
+| H | Show or hide keys on the measuring screen |
 | Esc, right click | Close |
+
+The same list is in Settings → Plugins → Screen ruler.
 
 ## Permissions
 

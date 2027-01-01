@@ -23,29 +23,6 @@
     "menuItems": [
       { "id": "measure", "name": "@name", "icon": "󰑭", "action": { "ipc": "toggle" } }
     ],
-    "settings": [
-      {
-        "key": "tolerance",
-        "type": "select",
-        "label": "@set_tolerance",
-        "description": "@set_tolerance_desc",
-        "default": "normal",
-        "options": [
-          { "value": "tight", "label": "@tight" },
-          { "value": "normal", "label": "@normal" },
-          { "value": "loose", "label": "@loose" }
-        ]
-      },
-      {
-        "key": "units",
-        "type": "select",
-        "label": "@set_units",
-        "default": "logical",
-        "options": [
-          { "value": "logical", "label": "@unit_logical_name" },
-          { "value": "physical", "label": "@unit_physical_name" }
-        ]
-      }
-    ]
+    "settings": "Settings.qml"
   }
 }
