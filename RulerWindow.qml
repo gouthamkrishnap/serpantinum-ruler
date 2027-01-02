@@ -49,5 +49,12 @@ PluginWindow {
         }
     }
 
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            if (!root.screen || !Quickshell.screens.includes(root.screen)) root.close();
+        }
+    }
+
     Component.onDestruction: if (plugin && plugin.main) plugin.main.discard()
 }
